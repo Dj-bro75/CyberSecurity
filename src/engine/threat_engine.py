@@ -66,7 +66,24 @@ class ThreatEngine:
         self._threshold = float(threshold)
 
     def _pick_attack_type(self, scores: dict, types: dict, idx: int, final_score: float) -> str:
-        """Select the attack label from the highest-scoring non-BENIGN detector."""
+        """Prefer agreeing ML labels, then specific rules, then the strongest detector."""
+        ml_predictions = [
+            types[d.name][idx]
+            for d in self._detectors
+            if d.name in {"RandomForest", "XGBoost"}
+            and scores[d.name][idx] >= 0.5
+            and types[d.name][idx] not in {"BENIGN", "Anomaly", ""}
+        ]
+        if len(ml_predictions) == 2 and ml_predictions[0] == ml_predictions[1]:
+            return ml_predictions[0]
+
+        for detector_name, attack_type in (
+            ("PortScanDetector", "PortScan"),
+            ("BruteForceDetector", "BruteForce"),
+        ):
+            if detector_name in scores and scores[detector_name][idx] >= 0.5:
+                return attack_type
+
         candidates = [
             (float(scores[d.name][idx]), types[d.name][idx])
             for d in self._detectors

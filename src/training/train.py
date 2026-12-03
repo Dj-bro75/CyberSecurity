@@ -48,7 +48,7 @@ def generate_synthetic_dataset(num_samples: int = 4000) -> pd.DataFrame:
             dest_port = float(np.random.choice([21, 22]))
             fwd_pkts = float(np.random.randint(15, 60))
         elif cls_name == "DDoS":
-            flow_pkts_s = float(np.random.uniform(4000, 10000))
+            flow_pkts_s = float(np.random.uniform(18000, 30000))
             fwd_pkts = float(np.random.randint(30, 150))
         elif cls_name == "WebAttack":
             dest_port = float(np.random.choice([80, 443, 8080]))

@@ -12,8 +12,11 @@ Execute all commands from the project root:
 # 1. Install dependencies
 pip install -r requirements.txt
 
-# 2. (Optional) Train models (pretrained artifacts already exist in models/)
-python -m src.training.train
+# 2. (Optional) Retrain models (pretrained artifacts already exist in models/)
+#    Full CICIDS dataset:
+# python -m src.training.train
+#    Complete built-in simulator classes when raw data is unavailable/incomplete:
+# python -m src.training.train --synthetic
 
 # 3. Start the FastAPI backend
 uvicorn api.main:app --reload
@@ -24,6 +27,10 @@ streamlit run ui/app.py
 # 5. Run unit tests
 pytest -q
 ```
+
+The bundled model artifacts are generated with the pinned scikit-learn and XGBoost
+versions in `requirements.txt`. Keep those versions aligned when retraining or
+replacing the artifacts in `models/`.
 
 ---
 

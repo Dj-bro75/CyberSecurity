@@ -80,6 +80,58 @@ def test_synthetic_dos_pipeline_and_engine_wiring():
     assert scores["DoSDetector"] > 0.0, f"Expected DoSDetector > 0, got {scores['DoSDetector']}"
 
 
+def test_simulated_attack_types_are_classified_from_live_profiles(monkeypatch):
+    """The live simulator's telemetry profiles should produce the matching alert type."""
+    import random
+
+    monkeypatch.setattr(random, "choice", lambda samples: samples[0])
+    pipeline = FeaturePipeline.load(config.PIPELINE_PATH)
+    engine = ThreatEngine.load(config.ENGINE_PATH)
+    attack_specs = [
+        ("PortScan", 22, 10),
+        ("DoS", 5000, 50),
+        ("DDoS", 5000, 50),
+        ("BruteForce", 22, 15),
+        ("WebAttack", 5000, 10),
+        ("Bot", 8080, 10),
+    ]
+
+    for attack_type, dst_port, fwd_pkts in attack_specs:
+        aggregator = FlowAggregator(pipeline)
+        aggregator.ingest_flow(
+            dst_port=dst_port,
+            src_ip="10.0.5.99" if attack_type == "DDoS" else "127.0.0.1",
+            fwd_pkts=fwd_pkts,
+            attack_type=attack_type,
+        )
+        batch = aggregator.get_window_batch()
+
+        assert batch is not None
+        alerts = engine.analyze(batch, strategy="max", threshold=0.45)
+        assert alerts, f"Expected an alert for simulated {attack_type}"
+        assert alerts[0].attack_type == attack_type
+
+
+def test_model_consensus_classifies_all_simulator_profiles():
+    """Agreeing ML classifiers should resolve simulator flows that match generic rules."""
+    pipeline = FeaturePipeline.load(config.PIPELINE_PATH)
+    engine = ThreatEngine.load(config.ENGINE_PATH)
+    demo_df = pd.read_csv(config.DEMO_FLOWS_PATH)
+    batch = pipeline.make_batch(
+        demo_df.drop(columns=["Label", "attack_type", "is_attack"], errors="ignore")
+    )
+
+    alerts = engine.analyze(batch, strategy="max", threshold=0.45)
+    predicted = {alert.index: alert.attack_type for alert in alerts}
+    attack_rows = [
+        (index, attack_type)
+        for index, attack_type in enumerate(demo_df["attack_type"])
+        if attack_type != "BENIGN"
+    ]
+
+    assert all(predicted.get(index) == attack_type for index, attack_type in attack_rows)
+
+
 def test_stream_runner_untrained_engine_fails_loudly():
     """StreamRunner startup must fail loudly if ML detectors are not fitted."""
     mock_pipeline = MagicMock(spec=FeaturePipeline)
