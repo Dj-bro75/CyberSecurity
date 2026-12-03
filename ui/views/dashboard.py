@@ -80,6 +80,7 @@ def render(client: APIClient) -> None:
         st.dataframe(
             df_alerts[preview_cols].tail(15),
             hide_index=True,
+            height=380,
             width="stretch",
             column_config={
                 "index": st.column_config.NumberColumn("Flow #", format="%d"),

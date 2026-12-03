@@ -54,7 +54,13 @@ def render(client: APIClient) -> None:
                 f"{xgb_data.get('multiclass', {}).get('macro_f1', 0.0):.4f}",
             ],
         })
-        st.dataframe(comparison, hide_index=True, width="stretch", alt="Random Forest vs XGBoost metrics")
+        st.dataframe(
+            comparison,
+            hide_index=True,
+            height=320,
+            width="stretch",
+            alt="Random Forest vs XGBoost metrics",
+        )
 
     tab_rf, tab_xgb = st.tabs(["Random Forest", "XGBoost"])
     labels = config.ATTACK_CLASSES

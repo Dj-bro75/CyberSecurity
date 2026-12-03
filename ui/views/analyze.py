@@ -89,6 +89,7 @@ def render(client: APIClient) -> None:
             st.dataframe(
                 df_res[["index", "attack_type", "final_score", "severity"]],
                 hide_index=True,
+                height=400,
                 width="stretch",
                 column_config={
                     "index": st.column_config.NumberColumn("Flow #", format="%d"),

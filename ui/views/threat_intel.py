@@ -148,4 +148,10 @@ def render(client: APIClient) -> None:
                     if "timestamp" in history_df.columns:
                         history_df["datetime"] = pd.to_datetime(history_df["timestamp"], unit="s")
                     st.caption(f"Found {len(history)} records for `{ip_input}`")
-                    st.dataframe(history_df, hide_index=True, width="stretch", alt="IP alert history")
+                    st.dataframe(
+                        history_df,
+                        hide_index=True,
+                        height=380,
+                        width="stretch",
+                        alt="IP alert history",
+                    )

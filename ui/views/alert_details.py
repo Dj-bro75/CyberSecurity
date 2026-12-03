@@ -47,6 +47,7 @@ def render(client: APIClient) -> None:
                 st.dataframe(
                     score_df,
                     hide_index=True,
+                    height=260,
                     width="stretch",
                     column_config={
                         "Detector": "Detector",
